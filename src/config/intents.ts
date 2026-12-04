@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconCashRegister, IconTicket, IconTicketOff } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,9 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/bezahlung-abhaken', label: { de: 'Bezahlung abhaken', en: 'Mark payment' }, icon: IconCashRegister, description: 'Das Abendkasse-Team findet die Reservierung per Code und hakt ab, dass bezahlt wurde.' },
+  { path: '/intents/reservierung-erfassen', label: { de: 'Reservierung erfassen', en: 'Enter reservation' }, icon: IconTicket, description: 'Das Team legt für Anrufer eine Reservierung mit nummerierten Plätzen an. Der Gesamtpreis wird automatisch aus den Einzelpreisen berechnet.' },
+  { path: '/intents/reservierung-stornieren', label: { de: 'Reservierung stornieren', en: 'Cancel reservation' }, icon: IconTicketOff, description: 'Das Team storniert eine Reservierung, damit ihre Plätze wieder frei werden.' },
   // </custom:intents>
 ];
 
@@ -52,7 +56,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with

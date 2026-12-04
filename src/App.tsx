@@ -19,6 +19,10 @@ const IntentFields = lazy(() => import('@/pages/IntentFields'));
 const IntentsAdmin = lazy(() => import('@/pages/IntentsAdmin'));
 const AppMap = lazy(() => import('@/pages/AppMap'));
 // <custom:imports>
+const IntentBezahlungAbhakenPage = lazy(() => import('@/pages/intents/BezahlungAbhakenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentReservierungErfassenPage = lazy(() => import('@/pages/intents/ReservierungErfassenPage'));
+const IntentReservierungStornierenPage = lazy(() => import('@/pages/intents/ReservierungStornierenPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -108,6 +112,9 @@ export default function App() {
                 <Route path="verwaltung/oeffentliche-seiten" element={<PublicPagesAdmin />} />
                 <Route path="verwaltung/oeffentliche-seiten/:slug/felder" element={<PublicPageFields />} />
                 {/* <custom:routes> */}
+                <Route path="intents/bezahlung-abhaken" element={<Suspense fallback={<DashboardSkeleton />}><IntentBezahlungAbhakenPage /></Suspense>} />
+                <Route path="intents/reservierung-erfassen" element={<Suspense fallback={<DashboardSkeleton />}><IntentReservierungErfassenPage /></Suspense>} />
+                <Route path="intents/reservierung-stornieren" element={<Suspense fallback={<DashboardSkeleton />}><IntentReservierungStornierenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}

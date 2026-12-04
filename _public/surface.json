@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "platz-reservieren",
+      "component": "PlatzReservieren",
+      "title": "Plätze reservieren",
+      "endpoints": [
+        {
+          "entity": "auffuehrungen",
+          "op": "list",
+          "fields": [
+            "titel",
+            "beginn",
+            "anzahl_plaetze",
+            "preis_erwachsene",
+            "preis_ermaessigt",
+            "hinweis"
+          ],
+          "scope": "r.v_status == 'vorverkauf_offen'",
+          "scope_description": "zeigt nur Aufführungen mit offenem Vorverkauf",
+          "max_records": 100
+        },
+        {
+          "entity": "saalplan",
+          "op": "list",
+          "fields": [
+            "reihe",
+            "platznummer",
+            "bezeichnung",
+            "spalte",
+            "zeile",
+            "bereich"
+          ],
+          "max_records": 500
+        },
+        {
+          "entity": "reservierte_plaetze",
+          "op": "list",
+          "fields": [
+            "auffuehrung",
+            "sitzplatz",
+            "status"
+          ],
+          "scope": "r.v_status == 'aktiv'",
+          "scope_description": "zeigt nur aktive Platzreservierungen (ohne Namen oder Kontaktdaten), damit vergebene Plätze als belegt erscheinen",
+          "max_records": 500
+        },
+        {
+          "entity": "reservierungen",
+          "op": "create",
+          "fields": [
+            "auffuehrung",
+            "besucher_vorname",
+            "besucher_nachname",
+            "email",
+            "telefon",
+            "freunde",
+            "gesamtpreis",
+            "reservierungscode",
+            "anzahl_plaetze"
+          ],
+          "key_field": "reservierungscode",
+          "preset_fields": {
+            "status": "reserviert"
+          }
+        },
+        {
+          "entity": "reservierte_plaetze",
+          "op": "create",
+          "fields": [
+            "reservierung",
+            "auffuehrung",
+            "sitzplatz",
+            "ticketart"
+          ],
+          "preset_fields": {
+            "status": "aktiv"
+          }
+        }
+      ]
+    }
+  ]
+}
