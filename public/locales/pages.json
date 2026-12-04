@@ -1,0 +1,30 @@
+{
+  "pages": {
+    "en": {
+      "Abendkasse": "Box office",
+      "Alle": "All",
+      "Alle Abende": "All evenings",
+      "Alle Reservierungen sind bezahlt oder erledigt.": "All reservations are paid or completed.",
+      "Als bezahlt abhaken": "Mark as paid",
+      "Als verfallen eintragen": "Mark as expired",
+      "Bezahlt": "Paid",
+      "Bezahlung abhaken": "Mark payment",
+      "Erste Aufführung anlegen": "Create first performance",
+      "Heute Abend noch nicht bezahlt: {0}.": "Not yet paid tonight: {0}.",
+      "Heute ist nichts mehr zu kassieren.": "Nothing left to collect today.",
+      "Heute noch nicht bezahlt": "Not yet paid today",
+      "Keine Reservierung zu diesem Code oder Namen gefunden.": "No reservation found for this code or name.",
+      "Keine Reservierungen in dieser Ansicht.": "No reservations in this view.",
+      "Lege deine erste Aufführung an — danach können Besucher Plätze reservieren.": "Create your first performance — then visitors can reserve seats.",
+      "Offen": "Open",
+      "Offen sind {0} — heute ist nichts mehr zu kassieren.": "{0} outstanding — nothing left to collect today.",
+      "Reservierungscode oder Name eingeben": "Enter reservation code or name",
+      "Stornieren": "Cancel",
+      "Telefonisch erfassen": "Enter by phone",
+      "frei von": "available of",
+      "— nicht bezahlt, weniger als 15 Minuten bis Beginn: die Plätze verfallen.": "— not paid, less than 15 minutes until start: the seats will expire.",
+      "✓ Bezahlt": "✓ Paid"
+    }
+  },
+  "v": 1
+}

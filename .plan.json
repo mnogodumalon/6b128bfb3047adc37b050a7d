@@ -1,0 +1,373 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Besucher wählen auf einer öffentlichen Seite eine Aufführung, klicken im Saalplan ihre nummerierten Plätze an (höchstens 8), wählen je Platz Erwachsene (14 €) oder ermäßigt (9 €) und sehen den Gesamtpreis sofort. Sie erhalten einen Reservierungscode, mit dem sie ihre Reservierung wieder aufrufen, Plätze ändern oder stornieren können; angegebene Freunde werden mit ihren Plätzen verglichen. An der Abendkasse findet das Team die Reservierung per Code und hakt Bezahlt ab; wer 15 Minuten vor Beginn nicht da ist, verliert die Plätze. Die Startseite zeigt je Abend die freien Plätze.",
+    "outside_users": [
+      {
+        "who": "Besucher",
+        "does": "reservieren Plätze im Saalplan, sehen den Gesamtpreis, rufen ihre Reservierung per Code auf, ändern oder stornieren sie"
+      }
+    ],
+    "roles": [
+      "Besucher (ohne Login)",
+      "Abendkasse-Team",
+      "Vereinsvorstand"
+    ],
+    "main_tasks": [
+      "Plätze reservieren",
+      "Reservierung per Code aufrufen, ändern oder stornieren",
+      "An der Abendkasse per Code Bezahlung abhaken",
+      "Freie Plätze je Abend ansehen",
+      "Nicht abgeholte Reservierungen verfallen lassen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Abendkasse-Team",
+        "role": "standard",
+        "apps": [
+          "reservierungen",
+          "reservierte_plaetze",
+          "auffuehrungen",
+          "saalplan"
+        ]
+      },
+      {
+        "persona": "Vereinsvorstand",
+        "role": "administrator",
+        "apps": [
+          "auffuehrungen",
+          "saalplan",
+          "reservierungen",
+          "reservierte_plaetze"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "bezahlung-abhaken",
+      "label": {
+        "de": "Bezahlung an der Abendkasse abhaken",
+        "en": "Mark payment at the box office"
+      },
+      "description": "Das Abendkasse-Team findet die Reservierung per Code und hakt ab, dass bezahlt wurde.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "reservierungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:bezahlt",
+            "bezahlt_am": "derived:now"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `bezahlung-abhaken` — Bezahlung an der Abendkasse abhaken\nDas Abendkasse-Team findet die Reservierung per Code und hakt ab, dass bezahlt wurde.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBezahlungAbhakenFlow } from '@/lib/journey/flows/BezahlungAbhaken';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `reservierungen`: `{...flow.picks.reservierungen.select} {...flow.pick('reservierungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offene Reservierung per Reservierungscode oder Nachname wählen\n2. Plätze und Gesamtpreis prüfen\n3. Als bezahlt abhaken\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `reservierungen`:\n    - `status`: fixed value `bezahlt` — set it in the plan step's values, never ask\n    - `bezahlt_am`: derived: now() — set it in the plan step, never ask\n\n## Reads\n- `reservierungen` columns reservierungscode, besucher_nachname, besucher_vorname, auffuehrung, anzahl_plaetze, gesamtpreis, status\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Bezahlung zurücknehmen“ sets status=reserviert\n- shows: `reservierungen.reservierungscode`, `reservierungen.status`, `reservierungen.bezahlt_am`\n- next flows to offer: `bezahlung-abhaken`\n\n## Never write these — another flow or a tool owns them\n- `reservierungen.auffuehrung` (owner: intent `reservierung-erfassen`)\n- `reservierungen.besucher_vorname` (owner: intent `reservierung-erfassen`)\n- `reservierungen.besucher_nachname` (owner: intent `reservierung-erfassen`)\n- `reservierungen.email` (owner: intent `reservierung-erfassen`)\n- `reservierungen.telefon` (owner: intent `reservierung-erfassen`)\n- `reservierungen.freunde` (owner: intent `reservierung-erfassen`)\n- `reservierungen.anzahl_plaetze` (owner: intent `reservierung-erfassen`)\n- `reservierungen.reservierungscode` (owner: intent `reservierung-erfassen`)\n- `reservierungen.gesamtpreis` (owner: intent `reservierung-erfassen`)\n- `reservierte_plaetze.reservierung` (owner: intent `reservierung-erfassen`)\n- `reservierte_plaetze.auffuehrung` (owner: intent `reservierung-erfassen`)\n- `reservierte_plaetze.sitzplatz` (owner: intent `reservierung-erfassen`)\n- `reservierte_plaetze.ticketart` (owner: intent `reservierung-erfassen`)\n- `reservierte_plaetze.status` (owner: intent `reservierung-erfassen`)\n- `reservierungen.reserviert_am` (owner: tool `reservierungszeit-setzen`)\n- `reservierte_plaetze.einzelpreis` (owner: tool `platzpreis-setzen`)\n- `auffuehrungen.status` (owner: tool `ausverkauft-bei-neuem-platz`)\n"
+    },
+    {
+      "slug": "reservierung-erfassen",
+      "label": {
+        "de": "Reservierung telefonisch erfassen",
+        "en": "Enter a reservation by phone"
+      },
+      "description": "Das Team legt für Anrufer eine Reservierung mit nummerierten Plätzen an. Der Gesamtpreis wird automatisch aus den Einzelpreisen berechnet.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "reservierungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "auffuehrung": "picked",
+            "besucher_vorname": "user",
+            "besucher_nachname": "user",
+            "email": "user",
+            "telefon": "user",
+            "freunde": "user",
+            "anzahl_plaetze": "derived:computed:Anzahl der gewählten Sitzplätze",
+            "status": "fixed:reserviert",
+            "reservierungscode": "user",
+            "gesamtpreis": "fixed:0"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "reservierte_plaetze",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "reservierung": "picked",
+            "auffuehrung": "picked",
+            "sitzplatz": "picked",
+            "ticketart": "user",
+            "status": "fixed:aktiv"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [
+        "reservierte_plaetze.auffuehrung",
+        "reservierte_plaetze.ticketart"
+      ],
+      "brief": "# Flow `reservierung-erfassen` — Reservierung telefonisch erfassen\nDas Team legt für Anrufer eine Reservierung mit nummerierten Plätzen an. Der Gesamtpreis wird automatisch aus den Einzelpreisen berechnet.\n\n## Your hook — import it, never rebuild what it owns\n`import { useReservierungErfassenFlow } from '@/lib/journey/flows/ReservierungErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: auffuehrung, reservierung, auffuehrung, sitzplatz), `initial`, `messages`, and `compute` — REQUIRED, the plan leaves these rules to you: anzahl_plaetze. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Aufführung mit offenem Vorverkauf wählen\n2. Vor- und Nachname, E-Mail, Telefon und Freunde eintragen\n3. Mehrere Sitzplätze (höchstens 8) wählen und je Platz Erwachsene oder ermäßigt festlegen\n4. Reservierung anlegen — Gesamtpreis wird automatisch berechnet\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `reservierungen`:\n    - `auffuehrung`: from the record the user picks in this flow\n    - `besucher_vorname`: the user enters it (bind it through the layer: form.field/…)\n    - `besucher_nachname`: the user enters it (bind it through the layer: form.field/…)\n    - `email`: the user enters it (bind it through the layer: form.field/…)\n    - `telefon`: the user enters it (bind it through the layer: form.field/…)\n    - `freunde`: the user enters it (bind it through the layer: form.field/…)\n    - `anzahl_plaetze`: derived (computed)\n    - `status`: fixed value `reserviert` — set it in the plan step's values, never ask\n    - `reservierungscode`: the user enters it (bind it through the layer: form.field/…)\n    - `gesamtpreis`: fixed value `0` — set it in the plan step's values, never ask\n- creates `reservierte_plaetze` — SEVERAL per run: `flow.lists.reservierte_plaetze` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.reservierte_plaetze}>` on their own step; the plan creates one record per entry:\n    - `reservierung`: from the record the user picks in this flow\n    - `auffuehrung`: from the record the user picks in this flow — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): tool `platzpreis-setzen` → `einzelpreis` cannot be built without it\n    - `sitzplatz`: from the record the user picks in this flow\n    - `ticketart`: the user enters it (bind it through the layer: form.field/…) — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): tool `platzpreis-setzen` → `einzelpreis` cannot be built without it\n    - `status`: fixed value `aktiv` — set it in the plan step's values, never ask\n\n## Reads\n- `auffuehrungen` columns titel, beginn, anzahl_plaetze, preis_erwachsene, preis_ermaessigt\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- unique (field=`reservierte_plaetze.sitzplatz`, per=`reservierte_plaetze.auffuehrung`, status=`reservierte_plaetze.status`, free=`storniert`) — message: „Dieser Platz ist für die Aufführung schon vergeben.“\n- custom (field=`reservierungen.anzahl_plaetze`, max=`8`) — message: „Es sind höchstens 8 Plätze je Reservierung möglich.“\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `reservierung` picks `reservierungen`, but the plan calls 'status' its status field: pass `where: { reservierung: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- shows: `reservierungen.reservierungscode`, `reservierungen.gesamtpreis`\n- next flows to offer: `bezahlung-abhaken`\n\n## Never write these — another flow or a tool owns them\n- `reservierungen.bezahlt_am` (owner: intent `bezahlung-abhaken`)\n- `reservierungen.reserviert_am` (owner: tool `reservierungszeit-setzen`)\n- `reservierte_plaetze.einzelpreis` (owner: tool `platzpreis-setzen`)\n- `auffuehrungen.status` (owner: tool `ausverkauft-bei-neuem-platz`)\n"
+    },
+    {
+      "slug": "reservierung-stornieren",
+      "label": {
+        "de": "Reservierung stornieren",
+        "en": "Cancel a reservation"
+      },
+      "description": "Das Team storniert eine Reservierung, damit ihre Plätze wieder frei werden.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "reservierungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:storniert"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "reservierte_plaetze",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:storniert"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `reservierung-stornieren` — Reservierung stornieren\nDas Team storniert eine Reservierung, damit ihre Plätze wieder frei werden.\n\n## Your hook — import it, never rebuild what it owns\n`import { useReservierungStornierenFlow } from '@/lib/journey/flows/ReservierungStornieren';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `reservierungen`: `{...flow.picks.reservierungen.select} {...flow.pick('reservierungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. This flow CHANGES a record of `reservierte_plaetze`: `{...flow.picks.reservierte_plaetze.select} {...flow.pick('reservierte_plaetze')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Reservierung per Code oder Nachname wählen\n2. Aktive Plätze der Reservierung prüfen\n3. Reservierung und ihre Plätze stornieren\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `reservierungen`:\n    - `status`: fixed value `storniert` — set it in the plan step's values, never ask\n- updates `reservierte_plaetze`:\n    - `status`: fixed value `storniert` — set it in the plan step's values, never ask\n\n## Reads\n- `reservierungen` columns reservierungscode, besucher_nachname, besucher_vorname, auffuehrung, anzahl_plaetze, status\n- `reservierte_plaetze` columns sitzplatz, ticketart, einzelpreis, status\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Stornierung zurücknehmen“ sets status=reserviert\n- shows: `reservierungen.reservierungscode`, `reservierungen.status`\n- next flows to offer: `reservierung-erfassen`\n\n## Never write these — another flow or a tool owns them\n- `reservierungen.bezahlt_am` (owner: intent `bezahlung-abhaken`)\n- `reservierungen.auffuehrung` (owner: intent `reservierung-erfassen`)\n- `reservierungen.besucher_vorname` (owner: intent `reservierung-erfassen`)\n- `reservierungen.besucher_nachname` (owner: intent `reservierung-erfassen`)\n- `reservierungen.email` (owner: intent `reservierung-erfassen`)\n- `reservierungen.telefon` (owner: intent `reservierung-erfassen`)\n- `reservierungen.freunde` (owner: intent `reservierung-erfassen`)\n- `reservierungen.anzahl_plaetze` (owner: intent `reservierung-erfassen`)\n- `reservierungen.reservierungscode` (owner: intent `reservierung-erfassen`)\n- `reservierungen.gesamtpreis` (owner: intent `reservierung-erfassen`)\n- `reservierte_plaetze.reservierung` (owner: intent `reservierung-erfassen`)\n- `reservierte_plaetze.auffuehrung` (owner: intent `reservierung-erfassen`)\n- `reservierte_plaetze.sitzplatz` (owner: intent `reservierung-erfassen`)\n- `reservierte_plaetze.ticketart` (owner: intent `reservierung-erfassen`)\n- `reservierungen.reserviert_am` (owner: tool `reservierungszeit-setzen`)\n- `reservierte_plaetze.einzelpreis` (owner: tool `platzpreis-setzen`)\n- `auffuehrungen.status` (owner: tool `ausverkauft-bei-neuem-platz`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "platz-reservieren",
+      "purpose": "Besucher wählen eine Aufführung mit offenem Vorverkauf und sehen je Aufführung, wie viele Plätze noch frei sind. Im Saalplan klicken sie höchstens 8 freie, nummerierte Plätze an und legen je Platz Erwachsene oder ermäßigt fest. Sie tragen Name, E-Mail, Telefon und optional Freunde ein, sehen den Gesamtpreis voraussichtlich sofort und erhalten einen Reservierungscode. Bezahlt wird an der Abendkasse. Bereits vergebene Plätze erscheinen im Saalplan als belegt.",
+      "designed": false,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "auffuehrungen",
+          "columns": [
+            "titel",
+            "beginn",
+            "anzahl_plaetze",
+            "preis_erwachsene",
+            "preis_ermaessigt",
+            "hinweis"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "vorverkauf_offen"
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "saalplan",
+          "columns": [
+            "reihe",
+            "platznummer",
+            "bezeichnung",
+            "spalte",
+            "zeile",
+            "bereich"
+          ],
+          "filter": null,
+          "max_records": null
+        },
+        {
+          "entity": "reservierte_plaetze",
+          "columns": [
+            "auffuehrung",
+            "sitzplatz",
+            "status"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "status",
+                "op": "eq",
+                "value": "aktiv"
+              }
+            ]
+          },
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "reservierungen",
+          "fields": {
+            "auffuehrung": "picked",
+            "besucher_vorname": "user",
+            "besucher_nachname": "user",
+            "email": "user",
+            "telefon": "user",
+            "freunde": "user",
+            "anzahl_plaetze": "derived:page",
+            "reservierungscode": "derived:record_key",
+            "gesamtpreis": "user"
+          },
+          "fixed": {
+            "status": "reserviert"
+          },
+          "multiple": false,
+          "show_when": [],
+          "previews": [
+            {
+              "field": "gesamtpreis",
+              "formula": "field(anzahl_plaetze) * applookup(auffuehrung, preis_erwachsene)",
+              "unheld": "`gesamtpreis` is a field the page sends — a preview is only shown"
+            }
+          ],
+          "derived": [
+            {
+              "field": "anzahl_plaetze",
+              "formula": "count()",
+              "unheld": ""
+            }
+          ]
+        },
+        {
+          "entity": "reservierte_plaetze",
+          "fields": {
+            "reservierung": "picked",
+            "auffuehrung": "picked",
+            "sitzplatz": "picked",
+            "ticketart": "user"
+          },
+          "fixed": {
+            "status": "aktiv"
+          },
+          "multiple": true,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {
+        "reservierungen": "reservierungscode"
+      },
+      "editable": {
+        "reservierungen": [
+          "email",
+          "telefon",
+          "freunde",
+          "gesamtpreis"
+        ]
+      },
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": null,
+      "brief": "# Public page `platz-reservieren`\nBesucher wählen eine Aufführung mit offenem Vorverkauf und sehen je Aufführung, wie viele Plätze noch frei sind. Im Saalplan klicken sie höchstens 8 freie, nummerierte Plätze an und legen je Platz Erwachsene oder ermäßigt fest. Sie tragen Name, E-Mail, Telefon und optional Freunde ein, sehen den Gesamtpreis voraussichtlich sofort und erhalten einen Reservierungscode. Bezahlt wird an der Abendkasse. Bereits vergebene Plätze erscheinen im Saalplan als belegt.\n\n## Lists (declare exactly these in the surface)\n- `auffuehrungen`: columns `titel`, `beginn`, `anzahl_plaetze`, `preis_erwachsene`, `preis_ermaessigt`, `hinweis`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"status\", \"op\": \"eq\", \"value\": \"vorverkauf_offen\"}]}\n- `saalplan`: columns `reihe`, `platznummer`, `bezeichnung`, `spalte`, `zeile`, `bereich`\n- `reservierte_plaetze`: columns `auffuehrung`, `sitzplatz`, `status`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"status\", \"op\": \"eq\", \"value\": \"aktiv\"}]}\n\n- at most 8 `reservierte_plaetze` in one send (page setting „Plätze pro Reservierung höchstens“) — refuse one more\n## Creates (declare exactly these in the surface)\n- `reservierungen`: visitor fields `auffuehrung`, `besucher_vorname`, `besucher_nachname`, `email`, `telefon`, `freunde`, `gesamtpreis`; preset_fields {\"status\": \"reserviert\"}\n  - `reservierungscode` is the SUBMISSION's secret key (`derived:record_key`): `newRecordKey()` from `@/lib/journey` ONCE per send (a `useRef`), the SAME value in every record of that send, in the endpoint's `fields` and declared as its `\"key_field\": \"reservierungscode\"` — no control, never rendered, never in a list's fields, never in a table (the grant never answers it). After the success: `rememberSubmission('reservierungen', ids, key)` (`@/lib/journey`; `own.adopt(ids, key)` when you use `useOwnSubmission`). Never `useVisitorKey()` for it.\n  - `anzahl_plaetze` is COMPUTED by the page from what this send carries and sent with it — no control, never asked: `count()` (`count()` = the records created beside the main one, `count(f, v)` = those whose `f` is `v`)\n- `reservierte_plaetze`: visitor fields `reservierung`, `auffuehrung`, `sitzplatz`, `ticketart`; preset_fields {\"status\": \"aktiv\"}\n\n## One row per submission, one winner\n- `reservierte_plaetze`: ONE row per SUBMISSION — one send creates one record per option, so the row is neither the record (EF-46: nine rows for three people) nor the typed name (EF-43: two people with the same name became one row). The group key is the page's own device field; without one, the same name within a few seconds of `createdAt` is one send. Use the layer: `submissionsOf(reservierte_plaetze, { names: [] })` from `@/lib/journey` — `s.label` carries a time suffix when another send has the same name, `s.records` are the answers, and every stored record counts once in the sums (the smoke serves two sends: two records one second apart with the same key, one more of the same name two days earlier — it expects two rows).\n- A „most popular“/„best“ mark is exactly ONE option: `topOne(items, [most yes, then most maybe], earliest date)` from `@/lib/journey`, compared by id — never `count === Math.max(...)` (EF-44: a tie marked two dates).\n- Every button a thumb presses (a vote cell, a chip) is at least 44 px high: `min-h-11` (K8).\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "reservierungszeit-setzen",
+      "purpose": "Trägt bei einer neuen Reservierung ohne Zeitpunkt (öffentliche Seite) die Serveruhr in Reserviert am ein; vom Team erfasste Reservierungen haben den Wert schon."
+    },
+    {
+      "id": "platzpreis-setzen",
+      "purpose": "Setzt den Einzelpreis eines neuen reservierten Platzes je nach Ticketart aus den Preisen der Aufführung; die öffentliche Seite schreibt ihn nicht. Nach dem Setzen des Einzelpreises aktualisiert das Werkzeug gesamtpreis-berechnen den Gesamtpreis der Reservierung."
+    },
+    {
+      "id": "ausverkauft-bei-neuem-platz",
+      "purpose": "Setzt die Aufführung auf Ausverkauft, sobald alle Plätze aktiv reserviert sind."
+    },
+    {
+      "id": "vorverkauf-wieder-oeffnen",
+      "purpose": "Setzt eine ausverkaufte Aufführung wieder auf Vorverkauf offen, wenn durch Storno Plätze frei werden. Prüft im Code, dass die Aufführung nicht abgesagt ist."
+    },
+    {
+      "id": "reservierungen-verfallen",
+      "purpose": "Lässt unbezahlte Reservierungen verfallen, deren Aufführung in weniger als 15 Minuten beginnt oder schon begonnen hat; der Beginn wird im Code über die Aufführung geprüft. Die Plätze werden storniert und damit frei."
+    },
+    {
+      "id": "reservierungen-doppelt-verhindern",
+      "purpose": "Führt in reservierungen einen später angelegten Datensatz mit derselben „Reservierungscode“ in den früheren zusammen (fehlende Werte übernehmen) und löscht dann den späteren — der frühere gilt"
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Reservierung per Code an der Abendkasse finden",
+      "feature": "search_filter"
+    },
+    {
+      "wish": "Plätze je Abend im Überblick",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "reservierungen": {
+      "status": "tool:reservierungen-verfallen",
+      "bezahlt_am": "intent:bezahlung-abhaken",
+      "auffuehrung": "intent:reservierung-erfassen",
+      "besucher_vorname": "intent:reservierung-erfassen",
+      "besucher_nachname": "intent:reservierung-erfassen",
+      "email": "intent:reservierung-erfassen",
+      "telefon": "intent:reservierung-erfassen",
+      "freunde": "intent:reservierung-erfassen",
+      "anzahl_plaetze": "intent:reservierung-erfassen",
+      "reservierungscode": "intent:reservierung-erfassen",
+      "gesamtpreis": "intent:reservierung-erfassen",
+      "reserviert_am": "tool:reservierungszeit-setzen"
+    },
+    "reservierte_plaetze": {
+      "reservierung": "intent:reservierung-erfassen",
+      "auffuehrung": "intent:reservierung-erfassen",
+      "sitzplatz": "intent:reservierung-erfassen",
+      "ticketart": "intent:reservierung-erfassen",
+      "status": "tool:reservierungen-verfallen",
+      "einzelpreis": "tool:platzpreis-setzen"
+    },
+    "auffuehrungen": {
+      "status": "tool:vorverkauf-wieder-oeffnen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Freie Plätze je Aufführung (Anzahl Plätze minus aktive reservierte Plätze)",
+      "Heutige Reservierungen, noch nicht bezahlt",
+      "Abendkasse: Reservierung per Code suchen und als bezahlt markieren"
+    ],
+    "hints": [
+      "Reservierungen mit Status Reserviert, die 15 Minuten vor Beginn noch nicht bezahlt sind, werden verfallen",
+      "Stornierte Plätze werden wieder frei"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

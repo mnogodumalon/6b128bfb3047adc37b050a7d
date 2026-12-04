@@ -1,0 +1,36 @@
+{
+  "AuffuehrungenDialog.tsx": {
+    "titel": "z. B. Romeo und Julia",
+    "beginn": "Wann beginnt die Aufführung?",
+    "anzahl_plaetze": "z. B. 120",
+    "preis_erwachsene": "z. B. 24",
+    "preis_ermaessigt": "z. B. 16",
+    "hinweis": "Hinweise für das Publikum"
+  },
+  "SaalplanDialog.tsx": {
+    "reihe": "z. B. A",
+    "platznummer": "z. B. 12",
+    "bezeichnung": "z. B. Reihe A, Platz 12",
+    "spalte": "z. B. 5",
+    "zeile": "z. B. 3",
+    "bereich": "z. B. Parkett, Balkon"
+  },
+  "ReservierungenDialog.tsx": {
+    "besucher_nachname": "z. B. Müller",
+    "email": "z. B. anna@beispiel.de",
+    "reservierungscode": "z. B. RES-2026-001",
+    "anzahl_plaetze": "z. B. 2",
+    "gesamtpreis": "z. B. 48,00",
+    "freunde": "Namen oder Codes, einer pro Zeile",
+    "bezahlt_am": "Wann wurde bezahlt?",
+    "reserviert_am": "Wann wurde reserviert?",
+    "auffuehrung": "Welche Aufführung?",
+    "besucher_vorname": "z. B. Anna"
+  },
+  "ReserviertePlaetzeDialog.tsx": {
+    "reservierung": "Welche Reservierung?",
+    "auffuehrung": "Welche Aufführung?",
+    "sitzplatz": "Welcher Sitzplatz?",
+    "einzelpreis": "z. B. 14"
+  }
+}

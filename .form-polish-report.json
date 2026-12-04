@@ -1,0 +1,37 @@
+{
+  "entities": {
+    "Aufführungen": {
+      "placeholders_set": 6,
+      "defaults_keys": [
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da Preise und Plätze Stammdaten sind und keine Datumspaare oder applookup-Felder vorhanden sind."
+    },
+    "Saalplan": {
+      "placeholders_set": 6,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten des Saalplans ohne Datums- oder Preisfelder, daher keine Formeln und keine sinnvollen Standardwerte."
+    },
+    "Reservierungen": {
+      "placeholders_set": 10,
+      "defaults_keys": [
+        "status",
+        "anzahl_plaetze"
+      ],
+      "computed_keys": [
+        "gesamtpreis"
+      ],
+      "reason": "Gesamtpreis ist Anzahl Plätze mal Erwachsenenpreis der Aufführung; Ermäßigung lässt sich ohne Fallunterscheidung nicht abbilden."
+    },
+    "Reservierte Plätze": {
+      "placeholders_set": 4,
+      "defaults_keys": [
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Einzelpreis hängt von der Ticketart ab, was eine Fallunterscheidung erfordert und nicht als Formel ohne Bedingungen möglich ist, daher keine Formel."
+    }
+  }
+}
